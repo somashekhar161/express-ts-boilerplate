@@ -1,0 +1,48 @@
+import { Request, Response, NextFunction } from 'express';
+import { UserService } from './users.service';
+import { CreateUserDto, UpdateUserDto } from './users.types';
+
+export class UserController {
+  constructor(private readonly userService: UserService) {}
+
+  getAll = (req: Request, res: Response, next: NextFunction) => {
+    try {
+      res.json(this.userService.getAll());
+    } catch (err) {
+      next(err);
+    }
+  };
+
+  getById = (req: Request, res: Response, next: NextFunction) => {
+    try {
+      res.json(this.userService.getById(req.params.id as string));
+    } catch (err) {
+      next(err);
+    }
+  };
+
+  create = (req: Request, res: Response, next: NextFunction) => {
+    try {
+      res.status(201).json(this.userService.create(req.body as CreateUserDto));
+    } catch (err) {
+      next(err);
+    }
+  };
+
+  update = (req: Request, res: Response, next: NextFunction) => {
+    try {
+      res.json(this.userService.update(req.params.id as string, req.body as UpdateUserDto));
+    } catch (err) {
+      next(err);
+    }
+  };
+
+  delete = (req: Request, res: Response, next: NextFunction) => {
+    try {
+      this.userService.delete(req.params.id as string);
+      res.status(204).send();
+    } catch (err) {
+      next(err);
+    }
+  };
+}

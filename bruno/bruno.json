@@ -1,0 +1,9 @@
+{
+  "version": "1",
+  "name": "Express TS Boilerplate",
+  "type": "collection",
+  "presets": {
+    "requestType": "http",
+    "requestUrl": "localhost:3000"
+  }
+}

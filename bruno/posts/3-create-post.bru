@@ -1,0 +1,24 @@
+meta {
+  name: Create Post
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/posts
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "title": "My First Post",
+    "body": "This is the content of my first post.",
+    "authorId": "{{userId}}"
+  }
+}
+
+vars:pre-request {
+  baseUrl: http://localhost:3000
+  userId: 1
+}

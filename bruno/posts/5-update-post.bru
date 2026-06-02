@@ -1,0 +1,18 @@
+meta {
+  name: Update Post
+  type: http
+  seq: 5
+}
+
+patch {
+  url: {{baseUrl}}/posts/{{postId}}
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "title": "Updated Title",
+    "body": "Updated post content."
+  }
+}

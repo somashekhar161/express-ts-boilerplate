@@ -1,0 +1,13 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",                          /* Modern ECMAScript output target */
+    "module": "commonjs",                        /* Standard module system for Node.js */
+    "rootDir": "./src",                          /* Locate source files here */
+    "outDir": "./dist",                          /* Destination folder for compiled JavaScript */
+    "esModuleInterop": true,                      /* Emits helper JavaScript for module compatibility */
+    "forceConsistentCasingInFileNames": true,            /* Ensure file references match disk casing */
+    "strict": true,                              /* Enable rigorous type-checking rule sets */
+    "skipLibCheck": true                         /* Skip type checking of declaration files */
+  },
+  "include": ["src/**/*"]                        /* Compile all files inside src */
+}
