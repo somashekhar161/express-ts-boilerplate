@@ -9,5 +9,6 @@
     "strict": true,                              /* Enable rigorous type-checking rule sets */
     "skipLibCheck": true                         /* Skip type checking of declaration files */
   },
-  "include": ["src/**/*"]                        /* Compile all files inside src */
+  "include": ["src/**/*"],
+  "exclude": ["src/__tests__"]
 }
