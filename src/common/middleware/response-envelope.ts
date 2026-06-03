@@ -1,4 +1,4 @@
-import { Request, Response, NextFunction } from 'express';
+import type { Request, Response, NextFunction } from 'express';
 import { successResponse } from '../utils/response';
 
 export function responseEnvelope(req: Request, res: Response, next: NextFunction) {

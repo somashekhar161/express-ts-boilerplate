@@ -1,4 +1,4 @@
-import { Request, Response, NextFunction } from 'express';
+import type { Request, Response, NextFunction } from 'express';
 import { randomUUID } from 'node:crypto';
 import logger from '../logger/logger';
 
@@ -10,7 +10,7 @@ function redactHeaders(headers: Record<string, unknown>) {
     Object.entries(headers).map(([key, value]) => [
       key,
       SENSITIVE_HEADERS.includes(key.toLowerCase()) ? REDACTED : value,
-    ]),
+    ])
   );
 }
 

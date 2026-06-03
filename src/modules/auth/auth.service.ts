@@ -2,10 +2,10 @@ import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { UnauthorizedError } from '../../common/errors/AppError';
 import { env } from '../../env';
-import { UserRepository } from '../users/users.repository';
-import { UserService } from '../users/users.service';
-import { CreateUserDto, User } from '../users/users.types';
-import { LoginDto } from './auth.schemas';
+import type { UserRepository } from '../users/users.repository';
+import type { UserService } from '../users/users.service';
+import type { CreateUserDto, User } from '../users/users.types';
+import type { LoginDto } from './auth.schemas';
 
 export interface AuthResult {
   token: string;
@@ -31,16 +31,14 @@ export class AuthService {
     const match = await bcrypt.compare(dto.password, stored.passwordHash);
     if (!match) throw new UnauthorizedError('Invalid email or password');
 
-    const { passwordHash: _ph, ...user } = stored;
+    const { passwordHash: _passwordHash, ...user } = stored;
     const token = this.sign(user);
     return { token, user };
   }
 
   private sign(user: User): string {
-    return jwt.sign(
-      { id: user.id, email: user.email, role: user.role },
-      env.JWT_SECRET,
-      { expiresIn: env.JWT_EXPIRES_IN } as jwt.SignOptions
-    );
+    return jwt.sign({ id: user.id, email: user.email, role: user.role }, env.JWT_SECRET, {
+      expiresIn: env.JWT_EXPIRES_IN,
+    } as jwt.SignOptions);
   }
 }

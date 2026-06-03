@@ -1,4 +1,4 @@
-import { Request, Response, NextFunction } from 'express';
+import type { Request, Response, NextFunction } from 'express';
 import {
   AppError,
   ValidationError,
@@ -12,7 +12,7 @@ import logger from '../logger/logger';
 
 const isDev = process.env.NODE_ENV !== 'production';
 
-export function errorHandler(err: any, req: Request, res: Response, next: NextFunction) {
+export function errorHandler(err: any, req: Request, res: Response, _next: NextFunction) {
   if (err instanceof ValidationError) {
     return res.status(400).json(errorResponse(err.message, err.code, err.details));
   }

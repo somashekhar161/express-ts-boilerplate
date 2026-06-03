@@ -1,8 +1,8 @@
 import bcrypt from 'bcryptjs';
 import { NotFoundError, ConflictError } from '../../common/errors/AppError';
 import logger from '../../common/logger/logger';
-import { UserRepository } from './users.repository';
-import { User, CreateUserDto, UpdateUserDto } from './users.types';
+import type { UserRepository } from './users.repository';
+import type { User, CreateUserDto, UpdateUserDto } from './users.types';
 
 export class UserService {
   constructor(private readonly userRepo: UserRepository) {}

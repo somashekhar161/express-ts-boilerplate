@@ -1,6 +1,6 @@
 import { randomUUID } from 'crypto';
 import { users } from '../../store';
-import { User, StoredUser, CreateUserRecord, UpdateUserDto } from './users.types';
+import type { User, StoredUser, CreateUserRecord, UpdateUserDto } from './users.types';
 
 function sanitize({ passwordHash: _ph, ...user }: StoredUser): User {
   return user;

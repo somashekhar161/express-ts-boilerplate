@@ -1,6 +1,6 @@
 import { randomUUID } from 'crypto';
 import { posts } from '../../store';
-import { Post, CreatePostDto, UpdatePostDto } from './posts.types';
+import type { Post, CreatePostDto, UpdatePostDto } from './posts.types';
 
 export class PostRepository {
   findAll(authorId?: string): Post[] {

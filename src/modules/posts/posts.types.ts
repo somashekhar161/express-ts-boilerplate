@@ -1,5 +1,5 @@
-import { z } from 'zod';
-import { createPostSchema, updatePostSchema } from './posts.schemas';
+import type { z } from 'zod';
+import type { createPostSchema, updatePostSchema } from './posts.schemas';
 
 export interface Post {
   id: string;

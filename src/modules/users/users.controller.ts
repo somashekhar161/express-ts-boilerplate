@@ -1,6 +1,6 @@
-import { Request, Response, NextFunction } from 'express';
-import { UserService } from './users.service';
-import { CreateUserDto, UpdateUserDto } from './users.types';
+import type { Request, Response, NextFunction } from 'express';
+import type { UserService } from './users.service';
+import type { CreateUserDto, UpdateUserDto } from './users.types';
 
 export class UserController {
   constructor(private readonly userService: UserService) {}

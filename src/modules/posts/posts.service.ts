@@ -1,8 +1,8 @@
 import { NotFoundError } from '../../common/errors/AppError';
 import logger from '../../common/logger/logger';
-import { PostRepository } from './posts.repository';
-import { UserRepository } from '../users/users.repository';
-import { Post, CreatePostDto, UpdatePostDto } from './posts.types';
+import type { PostRepository } from './posts.repository';
+import type { UserRepository } from '../users/users.repository';
+import type { Post, CreatePostDto, UpdatePostDto } from './posts.types';
 
 export class PostService {
   constructor(

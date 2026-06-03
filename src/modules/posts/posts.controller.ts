@@ -1,6 +1,6 @@
-import { Request, Response, NextFunction } from 'express';
-import { PostService } from './posts.service';
-import { CreatePostDto, UpdatePostDto } from './posts.types';
+import type { Request, Response, NextFunction } from 'express';
+import type { PostService } from './posts.service';
+import type { CreatePostDto, UpdatePostDto } from './posts.types';
 
 export class PostController {
   constructor(private readonly postService: PostService) {}

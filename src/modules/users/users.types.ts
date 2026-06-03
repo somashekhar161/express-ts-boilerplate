@@ -1,5 +1,5 @@
-import { z } from 'zod';
-import { createUserSchema, updateUserSchema } from './users.schemas';
+import type { z } from 'zod';
+import type { createUserSchema, updateUserSchema } from './users.schemas';
 
 export type Role = 'admin' | 'user';
 

@@ -1,7 +1,7 @@
-import { Request, Response, NextFunction } from 'express';
-import { AuthService } from './auth.service';
-import { CreateUserDto } from '../users/users.types';
-import { LoginDto } from './auth.schemas';
+import type { Request, Response, NextFunction } from 'express';
+import type { AuthService } from './auth.service';
+import type { CreateUserDto } from '../users/users.types';
+import type { LoginDto } from './auth.schemas';
 
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
