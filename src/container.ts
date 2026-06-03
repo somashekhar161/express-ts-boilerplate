@@ -4,6 +4,8 @@ import { UserService } from './modules/users/users.service';
 import { PostService } from './modules/posts/posts.service';
 import { UserController } from './modules/users/users.controller';
 import { PostController } from './modules/posts/posts.controller';
+import { AuthService } from './modules/auth/auth.service';
+import { AuthController } from './modules/auth/auth.controller';
 
 class Container {
   private _repositories: {
@@ -14,11 +16,17 @@ class Container {
   private _services: {
     user: UserService;
     post: PostService;
+    auth: AuthService;
   } | null = null;
 
   private _controllers: {
     user: UserController;
     post: PostController;
+  } | null = null;
+
+  private _auth: {
+    service: AuthService;
+    controller: AuthController;
   } | null = null;
 
   private get repositories() {
@@ -33,9 +41,11 @@ class Container {
 
   private get services() {
     if (!this._services) {
+      const authService = new AuthService(this.repositories.user, new UserService(this.repositories.user));
       this._services = {
         user: new UserService(this.repositories.user),
         post: new PostService(this.repositories.post, this.repositories.user),
+        auth: authService,
       };
     }
     return this._services;
@@ -61,6 +71,17 @@ class Container {
 
   getControllers() {
     return this.controllers;
+  }
+
+  getAuth() {
+    if (!this._auth) {
+      const service = new AuthService(this.repositories.user, this.services.user);
+      this._auth = {
+        service,
+        controller: new AuthController(service),
+      };
+    }
+    return this._auth;
   }
 }
 

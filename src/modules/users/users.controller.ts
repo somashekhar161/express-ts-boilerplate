@@ -21,9 +21,9 @@ export class UserController {
     }
   };
 
-  create = (req: Request, res: Response, next: NextFunction) => {
+  create = async (req: Request, res: Response, next: NextFunction) => {
     try {
-      res.status(201).json(this.userService.create(req.body as CreateUserDto));
+      res.status(201).json(await this.userService.create(req.body as CreateUserDto));
     } catch (err) {
       next(err);
     }

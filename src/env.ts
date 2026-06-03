@@ -12,6 +12,9 @@ const EnvSchema = z.object({
     .enum(['error', 'warn', 'info', 'http', 'verbose', 'debug', 'silly'])
     .optional()
     .default('http'),
+  // MUST be changed in production — use a long random string
+  JWT_SECRET: z.string().min(16).optional().default('dev-secret-change-in-production!!'),
+  JWT_EXPIRES_IN: z.string().optional().default('7d'),
 });
 
 export type Env = z.infer<typeof EnvSchema>;

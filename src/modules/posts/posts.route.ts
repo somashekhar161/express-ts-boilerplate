@@ -1,6 +1,8 @@
 import { Router } from 'express';
 import { container } from '../../container';
 import { validate } from '../../common/middleware/validate';
+import { authenticate } from '../../common/middleware/authenticate';
+import { authorize } from '../../common/middleware/authorize';
 import { createPostSchema, updatePostSchema } from './posts.schemas';
 
 const router = Router();
@@ -18,7 +20,7 @@ const ctrl = container.getControllers().post;
  * /posts:
  *   get:
  *     tags: [Posts]
- *     summary: Get all posts
+ *     summary: Get all posts (public)
  *     parameters:
  *       - in: query
  *         name: authorId
@@ -30,7 +32,9 @@ const ctrl = container.getControllers().post;
  *         description: List of posts
  *   post:
  *     tags: [Posts]
- *     summary: Create a post
+ *     summary: Create a post (requires auth)
+ *     security:
+ *       - bearerAuth: []
  *     requestBody:
  *       required: true
  *       content:
@@ -50,16 +54,18 @@ const ctrl = container.getControllers().post;
  *         description: Created post
  *       400:
  *         description: Validation error
+ *       401:
+ *         description: Not authenticated
  */
 router.get('/', ctrl.getAll);
-router.post('/', validate(createPostSchema), ctrl.create);
+router.post('/', authenticate, validate(createPostSchema), ctrl.create);
 
 /**
  * @openapi
  * /posts/{id}:
  *   get:
  *     tags: [Posts]
- *     summary: Get post by ID
+ *     summary: Get post by ID (public)
  *     parameters:
  *       - in: path
  *         name: id
@@ -73,7 +79,9 @@ router.post('/', validate(createPostSchema), ctrl.create);
  *         description: Post not found
  *   patch:
  *     tags: [Posts]
- *     summary: Update a post
+ *     summary: Update a post (requires auth)
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id
@@ -93,9 +101,13 @@ router.post('/', validate(createPostSchema), ctrl.create);
  *     responses:
  *       200:
  *         description: Updated post
+ *       401:
+ *         description: Not authenticated
  *   delete:
  *     tags: [Posts]
- *     summary: Delete a post
+ *     summary: Delete a post (admin only)
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id
@@ -105,9 +117,13 @@ router.post('/', validate(createPostSchema), ctrl.create);
  *     responses:
  *       204:
  *         description: Deleted
+ *       401:
+ *         description: Not authenticated
+ *       403:
+ *         description: Insufficient role
  */
 router.get('/:id', ctrl.getById);
-router.patch('/:id', validate(updatePostSchema), ctrl.update);
-router.delete('/:id', ctrl.delete);
+router.patch('/:id', authenticate, validate(updatePostSchema), ctrl.update);
+router.delete('/:id', authenticate, authorize('admin'), ctrl.delete);
 
 export default router;

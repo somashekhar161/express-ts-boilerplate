@@ -1,0 +1,12 @@
+import { Request, Response, NextFunction } from 'express';
+import { ForbiddenError, UnauthorizedError } from '../errors/AppError';
+
+export function authorize(...roles: ('admin' | 'user')[]) {
+  return (req: Request, _res: Response, next: NextFunction) => {
+    if (!req.user) return next(new UnauthorizedError());
+    if (!roles.includes(req.user.role)) {
+      return next(new ForbiddenError(`Requires one of: ${roles.join(', ')}`));
+    }
+    next();
+  };
+}

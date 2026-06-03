@@ -1,3 +1,4 @@
+import bcrypt from 'bcryptjs';
 import { NotFoundError, ConflictError } from '../../common/errors/AppError';
 import logger from '../../common/logger/logger';
 import { UserRepository } from './users.repository';
@@ -19,13 +20,19 @@ export class UserService {
     return user;
   }
 
-  create(dto: CreateUserDto): User {
+  async create(dto: CreateUserDto): Promise<User> {
     if (this.userRepo.findByEmail(dto.email)) {
       logger.warn('Email conflict on user create', { email: dto.email });
       throw new ConflictError('Email already in use', 'EMAIL_CONFLICT');
     }
-    const user = this.userRepo.create(dto);
-    logger.info('User created', { userId: user.id, email: user.email });
+    const passwordHash = await bcrypt.hash(dto.password, 10);
+    const user = this.userRepo.create({
+      name: dto.name,
+      email: dto.email,
+      role: dto.role ?? 'user',
+      passwordHash,
+    });
+    logger.info('User created', { userId: user.id, email: user.email, role: user.role });
     return user;
   }
 

@@ -5,6 +5,7 @@ import { responseEnvelope } from "./common/middleware/response-envelope";
 import { requestLogger } from "./common/middleware/request-logger";
 import { errorHandler } from "./common/middleware/error-handler";
 import { NotFoundError } from "./common/errors/AppError";
+import authRouter from "./modules/auth/auth.route";
 import usersRouter from "./modules/users/users.route";
 import postsRouter from "./modules/posts/posts.route";
 import { env } from "./env";
@@ -21,6 +22,15 @@ const swaggerSpec = swaggerJsdoc({
   definition: {
     openapi: "3.0.0",
     info: { title: "Express TS Boilerplate", version: "1.0.0" },
+    components: {
+      securitySchemes: {
+        bearerAuth: {
+          type: "http",
+          scheme: "bearer",
+          bearerFormat: "JWT",
+        },
+      },
+    },
   },
   apis: ["./src/modules/**/*.route.ts"],
 });
@@ -33,6 +43,7 @@ app.get("/", (_req: Request, res: Response) => {
   });
 });
 
+app.use("/auth", authRouter);
 app.use("/users", usersRouter);
 app.use("/posts", postsRouter);
 
