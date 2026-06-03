@@ -29,17 +29,17 @@ export class UserController {
     }
   };
 
-  update = (req: Request, res: Response, next: NextFunction) => {
+  update = async (req: Request, res: Response, next: NextFunction) => {
     try {
-      res.json(this.userService.update(req.params.id as string, req.body as UpdateUserDto));
+      res.json(await this.userService.update(req.params.id as string, req.body as UpdateUserDto));
     } catch (err) {
       next(err);
     }
   };
 
-  delete = (req: Request, res: Response, next: NextFunction) => {
+  delete = async (req: Request, res: Response, next: NextFunction) => {
     try {
-      this.userService.delete(req.params.id as string);
+      await this.userService.delete(req.params.id as string);
       res.status(204).send();
     } catch (err) {
       next(err);

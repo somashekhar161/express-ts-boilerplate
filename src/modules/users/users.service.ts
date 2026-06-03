@@ -1,6 +1,7 @@
 import bcrypt from 'bcryptjs';
 import { NotFoundError, ConflictError } from '../../common/errors/AppError';
 import logger from '../../common/logger/logger';
+import { enqueue } from '../../common/utils/queue';
 import type { UserRepository } from './users.repository';
 import type { User, CreateUserDto, UpdateUserDto } from './users.types';
 
@@ -25,8 +26,9 @@ export class UserService {
       logger.warn('Email conflict on user create', { email: dto.email });
       throw new ConflictError('Email already in use', 'EMAIL_CONFLICT');
     }
-    const passwordHash = await bcrypt.hash(dto.password, 10);
-    const user = this.userRepo.create({
+    // enqueue keeps bcrypt concurrency bounded under load
+    const passwordHash = await enqueue(() => bcrypt.hash(dto.password, 10));
+    const user = await this.userRepo.create({
       name: dto.name,
       email: dto.email,
       role: dto.role ?? 'user',
@@ -36,16 +38,16 @@ export class UserService {
     return user;
   }
 
-  update(id: string, dto: UpdateUserDto): User {
+  async update(id: string, dto: UpdateUserDto): Promise<User> {
     this.getById(id);
-    const user = this.userRepo.update(id, dto);
+    const user = await this.userRepo.update(id, dto);
     logger.info('User updated', { userId: id, fields: Object.keys(dto) });
     return user;
   }
 
-  delete(id: string): void {
+  async delete(id: string): Promise<void> {
     this.getById(id);
-    this.userRepo.delete(id);
+    await this.userRepo.delete(id);
     logger.info('User deleted', { userId: id });
   }
 }

@@ -23,26 +23,26 @@ export class PostService {
     return post;
   }
 
-  create(dto: CreatePostDto): Post {
+  async create(dto: CreatePostDto): Promise<Post> {
     if (!this.userRepo.findById(dto.authorId)) {
       logger.warn('Post create failed — author not found', { authorId: dto.authorId });
       throw new NotFoundError('Author not found', 'USER_NOT_FOUND');
     }
-    const post = this.postRepo.create(dto);
+    const post = await this.postRepo.create(dto);
     logger.info('Post created', { postId: post.id, authorId: post.authorId });
     return post;
   }
 
-  update(id: string, dto: UpdatePostDto): Post {
+  async update(id: string, dto: UpdatePostDto): Promise<Post> {
     this.getById(id);
-    const post = this.postRepo.update(id, dto);
+    const post = await this.postRepo.update(id, dto);
     logger.info('Post updated', { postId: id, fields: Object.keys(dto) });
     return post;
   }
 
-  delete(id: string): void {
+  async delete(id: string): Promise<void> {
     this.getById(id);
-    this.postRepo.delete(id);
+    await this.postRepo.delete(id);
     logger.info('Post deleted', { postId: id });
   }
 }

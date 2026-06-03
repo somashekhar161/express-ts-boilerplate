@@ -1,6 +1,7 @@
 import type { Request, Response, NextFunction } from 'express';
 import { randomUUID } from 'node:crypto';
 import logger from '../logger/logger';
+import { requestContext } from '../context/request-context';
 
 const REDACTED = '[REDACTED]';
 const SENSITIVE_HEADERS = ['authorization', 'cookie', 'x-api-key', 'x-auth-token'];
@@ -52,5 +53,5 @@ export function requestLogger(req: Request, res: Response, next: NextFunction) {
     });
   });
 
-  next();
+  requestContext.run({ requestId }, next);
 }

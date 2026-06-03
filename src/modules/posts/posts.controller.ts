@@ -22,25 +22,25 @@ export class PostController {
     }
   };
 
-  create = (req: Request, res: Response, next: NextFunction) => {
+  create = async (req: Request, res: Response, next: NextFunction) => {
     try {
-      res.status(201).json(this.postService.create(req.body as CreatePostDto));
+      res.status(201).json(await this.postService.create(req.body as CreatePostDto));
     } catch (err) {
       next(err);
     }
   };
 
-  update = (req: Request, res: Response, next: NextFunction) => {
+  update = async (req: Request, res: Response, next: NextFunction) => {
     try {
-      res.json(this.postService.update(req.params.id as string, req.body as UpdatePostDto));
+      res.json(await this.postService.update(req.params.id as string, req.body as UpdatePostDto));
     } catch (err) {
       next(err);
     }
   };
 
-  delete = (req: Request, res: Response, next: NextFunction) => {
+  delete = async (req: Request, res: Response, next: NextFunction) => {
     try {
-      this.postService.delete(req.params.id as string);
+      await this.postService.delete(req.params.id as string);
       res.status(204).send();
     } catch (err) {
       next(err);

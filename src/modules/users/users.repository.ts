@@ -1,5 +1,5 @@
 import { randomUUID } from 'crypto';
-import { users } from '../../store';
+import { users, userMutex } from '../../store';
 import type { User, StoredUser, CreateUserRecord, UpdateUserDto } from './users.types';
 
 function sanitize({ passwordHash: _ph, ...user }: StoredUser): User {
@@ -25,20 +25,30 @@ export class UserRepository {
     return Array.from(users.values()).find((u) => u.email === email);
   }
 
-  create(record: CreateUserRecord): User {
-    const stored: StoredUser = { id: randomUUID(), ...record, createdAt: new Date().toISOString() };
-    users.set(stored.id, stored);
-    return sanitize(stored);
+  async create(record: CreateUserRecord): Promise<User> {
+    return userMutex.runExclusive(() => {
+      const stored: StoredUser = {
+        id: randomUUID(),
+        ...record,
+        createdAt: new Date().toISOString(),
+      };
+      users.set(stored.id, stored);
+      return sanitize(stored);
+    });
   }
 
-  update(id: string, dto: UpdateUserDto): User {
-    const stored = users.get(id)!;
-    const updated: StoredUser = { ...stored, ...dto };
-    users.set(id, updated);
-    return sanitize(updated);
+  async update(id: string, dto: UpdateUserDto): Promise<User> {
+    return userMutex.runExclusive(() => {
+      const stored = users.get(id)!;
+      const updated: StoredUser = { ...stored, ...dto };
+      users.set(id, updated);
+      return sanitize(updated);
+    });
   }
 
-  delete(id: string): void {
-    users.delete(id);
+  async delete(id: string): Promise<void> {
+    return userMutex.runExclusive(() => {
+      users.delete(id);
+    });
   }
 }

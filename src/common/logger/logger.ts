@@ -3,6 +3,7 @@ import os from 'node:os';
 import winston from 'winston';
 import DailyRotateFile from 'winston-daily-rotate-file';
 import { env } from '../../env';
+import { getRequestId } from '../context/request-context';
 
 const LOGS_DIR = path.resolve(process.cwd(), 'logs');
 
@@ -21,6 +22,8 @@ const defaultMeta = {
 
 const dynamicMeta = winston.format((info) => {
   info.freeRam = `${Math.round(os.freemem() / 1024 / 1024)}MB`;
+  const requestId = getRequestId();
+  if (requestId) info.requestId = requestId;
   return info;
 });
 
@@ -28,7 +31,7 @@ const fileFormat = winston.format.combine(
   winston.format.timestamp({ format: 'YYYY-MM-DD HH:mm:ss' }),
   winston.format.errors({ stack: true }),
   dynamicMeta(),
-  winston.format.json(),
+  winston.format.json()
 );
 
 const consoleFormat = winston.format.combine(
@@ -41,7 +44,7 @@ const consoleFormat = winston.format.combine(
     if (Object.keys(meta).length) log += `\n${JSON.stringify(meta, null, 2)}`;
     if (stack) log += `\n${stack}`;
     return log;
-  }),
+  })
 );
 
 const logger = winston.createLogger({

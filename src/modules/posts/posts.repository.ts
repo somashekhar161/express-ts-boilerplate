@@ -1,5 +1,5 @@
 import { randomUUID } from 'crypto';
-import { posts } from '../../store';
+import { posts, postMutex } from '../../store';
 import type { Post, CreatePostDto, UpdatePostDto } from './posts.types';
 
 export class PostRepository {
@@ -12,20 +12,26 @@ export class PostRepository {
     return posts.get(id);
   }
 
-  create(dto: CreatePostDto): Post {
-    const post: Post = { id: randomUUID(), ...dto, createdAt: new Date().toISOString() };
-    posts.set(post.id, post);
-    return post;
+  async create(dto: CreatePostDto): Promise<Post> {
+    return postMutex.runExclusive(() => {
+      const post: Post = { id: randomUUID(), ...dto, createdAt: new Date().toISOString() };
+      posts.set(post.id, post);
+      return post;
+    });
   }
 
-  update(id: string, dto: UpdatePostDto): Post {
-    const post = posts.get(id)!;
-    const updated = { ...post, ...dto };
-    posts.set(id, updated);
-    return updated;
+  async update(id: string, dto: UpdatePostDto): Promise<Post> {
+    return postMutex.runExclusive(() => {
+      const post = posts.get(id)!;
+      const updated = { ...post, ...dto };
+      posts.set(id, updated);
+      return updated;
+    });
   }
 
-  delete(id: string): void {
-    posts.delete(id);
+  async delete(id: string): Promise<void> {
+    return postMutex.runExclusive(() => {
+      posts.delete(id);
+    });
   }
 }

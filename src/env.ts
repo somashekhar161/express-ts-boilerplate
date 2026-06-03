@@ -15,6 +15,15 @@ const EnvSchema = z.object({
   // MUST be changed in production — use a long random string
   JWT_SECRET: z.string().min(16).optional().default('dev-secret-change-in-production!!'),
   JWT_EXPIRES_IN: z.string().optional().default('7d'),
+  // CORS — comma-separated origins, or * (never * in production)
+  CORS_ORIGIN: z.string().optional().default('http://localhost:3000'),
+  RATE_LIMIT_WINDOW_MS: z.coerce
+    .number()
+    .int()
+    .positive()
+    .optional()
+    .default(15 * 60 * 1000),
+  RATE_LIMIT_MAX: z.coerce.number().int().positive().optional().default(100),
 });
 
 export type Env = z.infer<typeof EnvSchema>;
