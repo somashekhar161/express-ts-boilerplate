@@ -9,8 +9,9 @@ import {
 } from '../errors/AppError';
 import { errorResponse } from '../utils/response';
 import logger from '../logger/logger';
+import { env } from '../../env';
 
-const isDev = process.env.NODE_ENV !== 'production';
+const isDev = env.NODE_ENV !== 'production';
 
 export function errorHandler(err: any, req: Request, res: Response, _next: NextFunction) {
   if (err instanceof ValidationError) {

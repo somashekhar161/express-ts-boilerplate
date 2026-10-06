@@ -59,9 +59,10 @@ src/
 │       └── users.types.ts
 ├── store/
 │   └── index.ts                 # In-memory Maps — swap for DB client here
+├── app.ts                       # Express app: middleware, router mounting, error handler
 ├── container.ts                 # DI container (lazy singletons)
 ├── env.ts                       # Zod-validated env vars, fails fast on bad config
-└── index.ts                     # App entry point
+└── index.ts                     # Server entry point: listen + graceful shutdown
 ```
 
 ## Getting Started
@@ -82,14 +83,14 @@ Swagger UI at `http://localhost:3000/docs`
 
 ## Environment Variables
 
-| Variable | Default | Description |
-|---|---|---|
-| `NODE_ENV` | `development` | `development` \| `test` \| `production` |
-| `PORT` | `3000` | HTTP port |
-| `APP_VERSION` | `1.0.0` | Included in log metadata |
-| `LOG_LEVEL` | `http` | Winston log level |
-| `JWT_SECRET` | `dev-secret-change-in-production!!` | **Must be overridden in production** |
-| `JWT_EXPIRES_IN` | `7d` | JWT expiry (any value accepted by `jsonwebtoken`) |
+| Variable         | Default                             | Description                                       |
+| ---------------- | ----------------------------------- | ------------------------------------------------- |
+| `NODE_ENV`       | `development`                       | `development` \| `test` \| `production`           |
+| `PORT`           | `3000`                              | HTTP port                                         |
+| `APP_VERSION`    | `1.0.0`                             | Included in log metadata                          |
+| `LOG_LEVEL`      | `http`                              | Winston log level                                 |
+| `JWT_SECRET`     | `dev-secret-change-in-production!!` | **Must be overridden in production**              |
+| `JWT_EXPIRES_IN` | `7d`                                | JWT expiry (any value accepted by `jsonwebtoken`) |
 
 Invalid variables cause a clear startup error and immediate exit.
 
@@ -107,43 +108,45 @@ All responses follow this envelope:
 
 ### Auth
 
-| Method | Path | Auth | Description |
-|---|---|---|---|
+| Method | Path             | Auth   | Description                               |
+| ------ | ---------------- | ------ | ----------------------------------------- |
 | `POST` | `/auth/register` | public | Create account, returns `{ token, user }` |
-| `POST` | `/auth/login` | public | Login, returns `{ token, user }` |
-| `GET` | `/auth/me` | Bearer | Current user from token |
+| `POST` | `/auth/login`    | public | Login, returns `{ token, user }`          |
+| `GET`  | `/auth/me`       | Bearer | Current user from token                   |
 
 ### Users
 
-| Method | Path | Auth | Description |
-|---|---|---|---|
-| `GET` | `/users` | Bearer | List all users |
-| `POST` | `/users` | Bearer + admin | Create a user (admin panel) |
-| `GET` | `/users/:id` | Bearer | Get user by ID |
-| `PATCH` | `/users/:id` | Bearer | Update a user |
-| `DELETE` | `/users/:id` | Bearer + admin | Delete a user |
+| Method   | Path         | Auth           | Description                 |
+| -------- | ------------ | -------------- | --------------------------- |
+| `GET`    | `/users`     | Bearer         | List all users              |
+| `POST`   | `/users`     | Bearer + admin | Create a user (admin panel) |
+| `GET`    | `/users/:id` | Bearer         | Get user by ID              |
+| `PATCH`  | `/users/:id` | Bearer         | Update a user               |
+| `DELETE` | `/users/:id` | Bearer + admin | Delete a user               |
 
 ### Posts
 
-| Method | Path | Auth | Description |
-|---|---|---|---|
-| `GET` | `/posts` | public | List all posts (optional `?authorId=`) |
-| `POST` | `/posts` | Bearer | Create a post |
-| `GET` | `/posts/:id` | public | Get post by ID |
-| `PATCH` | `/posts/:id` | Bearer | Update a post |
-| `DELETE` | `/posts/:id` | Bearer + admin | Delete a post |
+| Method   | Path         | Auth           | Description                            |
+| -------- | ------------ | -------------- | -------------------------------------- |
+| `GET`    | `/posts`     | public         | List all posts (optional `?authorId=`) |
+| `POST`   | `/posts`     | Bearer         | Create a post                          |
+| `GET`    | `/posts/:id` | public         | Get post by ID                         |
+| `PATCH`  | `/posts/:id` | Bearer         | Update a post                          |
+| `DELETE` | `/posts/:id` | Bearer + admin | Delete a post                          |
 
 ## Authentication & RBAC
 
 ### How it works
 
 **`authenticate` middleware** ([src/common/middleware/authenticate.ts](src/common/middleware/authenticate.ts)):
+
 1. Reads the `Authorization: Bearer <token>` header.
 2. Verifies the JWT against `JWT_SECRET`.
 3. Attaches the decoded payload to `req.user` as `{ id, email, role }`.
 4. Throws `UnauthorizedError` (401) if the header is missing, malformed, or the token is invalid/expired.
 
 **`authorize` middleware** ([src/common/middleware/authorize.ts](src/common/middleware/authorize.ts)):
+
 - Accepts one or more roles: `authorize('admin')` or `authorize('admin', 'user')`.
 - Must be used **after** `authenticate` (it reads `req.user`).
 - Throws `ForbiddenError` (403) if the user's role isn't in the allowed list.
@@ -246,16 +249,16 @@ When you add a new module:
    - `<name>.controller.ts` — calls service, passes errors to `next()`
    - `<name>.route.ts` — wires `validate()` + `authenticate` + `authorize()` + controller, add `@openapi` JSDoc
 2. Register in `src/container.ts`
-3. Mount the router in `src/index.ts`
+3. Mount the router in `src/app.ts`
 
 ## Logging
 
 Logs are written to `logs/` (gitignored):
 
-| File | Contents |
-|---|---|
-| `combined-YYYY-MM-DD.log` | All levels, 14-day retention |
-| `error-YYYY-MM-DD.log` | Errors only, 30-day retention |
+| File                      | Contents                      |
+| ------------------------- | ----------------------------- |
+| `combined-YYYY-MM-DD.log` | All levels, 14-day retention  |
+| `error-YYYY-MM-DD.log`    | Errors only, 30-day retention |
 
 In development, logs also print to the console with color.  
 Each request gets a `x-request-id` UUID — use it to correlate the incoming request log with the outgoing response log and any error logs.

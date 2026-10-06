@@ -41,11 +41,11 @@ class Container {
 
   private get services() {
     if (!this._services) {
-      const authService = new AuthService(this.repositories.user, new UserService(this.repositories.user));
+      const userService = new UserService(this.repositories.user);
       this._services = {
-        user: new UserService(this.repositories.user),
+        user: userService,
         post: new PostService(this.repositories.post, this.repositories.user),
-        auth: authService,
+        auth: new AuthService(this.repositories.user, userService),
       };
     }
     return this._services;
@@ -75,10 +75,9 @@ class Container {
 
   getAuth() {
     if (!this._auth) {
-      const service = new AuthService(this.repositories.user, this.services.user);
       this._auth = {
-        service,
-        controller: new AuthController(service),
+        service: this.services.auth,
+        controller: new AuthController(this.services.auth),
       };
     }
     return this._auth;
